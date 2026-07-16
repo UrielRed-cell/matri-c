@@ -1,18 +1,19 @@
-#include "core.h"
+#include "matrix.h"
+#include "config.h"
 #include <stdlib.h>
 
 typedef struct Matrix{
     int id;
     size_t rows;
     size_t columns;
-    double data[64][64];
+    double data[MAX_ROWS][MAX_COLUMNS];
 }Matrix;
 
-void id_set(Matrix* matrix,int id){
+void matrix_id_set(Matrix* matrix,int id){
     matrix->id=id;
 }
 
-void matrix_set(Matrix* matrix,int row,int column,double value){
+void matrix_set_element(Matrix* matrix,int row,int column,double value){
     if(row<0 || row>=matrix->rows){
         return;
     }
@@ -22,7 +23,7 @@ void matrix_set(Matrix* matrix,int row,int column,double value){
     matrix->data[row][column]=value;
 }
 
-double matrix_get(Matrix* matrix,int row,int column){
+double matrix_get_element(Matrix* matrix,int row,int column){
     if(row<0 || row>=matrix->rows)
         return 0;
     if(column<0 || column>=matrix->column)
@@ -30,7 +31,7 @@ double matrix_get(Matrix* matrix,int row,int column){
     return matrix->data[row][column];
 }
 
-void swap_rows(Matrix* matrix,int row_1,int row_2){
+void matrix_swap_rows(Matrix* matrix,int row_1,int row_2){
     double temp;
     if(row_1<0 || row_2<0 || row_1>=matrix->rows || row_2>=matrix->rows){
         return ;    
@@ -42,7 +43,7 @@ void swap_rows(Matrix* matrix,int row_1,int row_2){
     }
 }
 
-void multiply_rows(Matrix* matrix,int row,double k_factor){
+void matrix_multiply_rows(Matrix* matrix,int row,double k_factor){
     if(row<0 || row>=matrix->rows)
         return ;
     for(int j=0;j<matrix->columns;j++){
@@ -51,7 +52,7 @@ void multiply_rows(Matrix* matrix,int row,double k_factor){
 }
 //fn->fn+kfm
 //f1->f1->kf2
-void add_rows(Matrix* matrix,int row_1,int row_2,double k_factor){
+void matrix_add_rows(Matrix* matrix,int row_1,int row_2,double k_factor){
     if(row_1<0 || row_2<0 || row_1>=matrix->rows || row_2>=matrix->rows){
         return 0;
     }
@@ -61,11 +62,12 @@ void add_rows(Matrix* matrix,int row_1,int row_2,double k_factor){
     }
 }
 
-Matrix* identity(size_t rows,size_t columns){
+Matrix* matrix_identity(size_t rows,size_t columns){
     Matrix* matrix=malloc(sizeof(Matrix));
-    if(rows>64 || columns>64)
+    if(rows>MAX_ROWS || columns>MAX_COLUMNS){
         free(matrix);
         return NULL;
+    }
     matrix->rows=rows;
     matrix->columns=columns;
     for(size_t i=0;i<rows;i++){
@@ -81,9 +83,9 @@ Matrix* identity(size_t rows,size_t columns){
     return matrix;
 }
 
-Matrix* zeros(size_t rows,size_t columns){
+Matrix* matrix_zeros(size_t rows,size_t columns){
     Matrix* matrix=malloc(sizeof(Matrix));
-    if(rows>64 || columns>64){
+    if(rows>MAX_ROWS || columns>MAX_COLUMNS){
         free(matrix);
         return NULL;
     }
@@ -97,23 +99,23 @@ Matrix* zeros(size_t rows,size_t columns){
     return matrix;
 }
 
-Matrix* elementary_matrix_swap(size_t rows,size_t columns,int row_1,int row_2){
-    Matrix* matrix=identity(rows,columns);
-    swap_rows(matrix,row_1,row_2);
+Matrix* matrix_elementary_swap(size_t rows,size_t columns,int row_1,int row_2){
+    Matrix* matrix=matrix_identity(rows,columns);
+    matrix_swap_rows(matrix,row_1,row_2);
     return matrix;
 }
 
-Matrix* elementary_matrix_multiply_row(size_t rows,
+Matrix* matrix_elementary_multiply_row(size_t rows,
         size_t columns,int row,double k_factor){
-    Matrix* matrix=identity(rows,columns);
-    multiply_rows(matrix,row,k_factor);
+    Matrix* matrix=matrix_identity(rows,columns);
+    matrix_multiply_rows(matrix,row,k_factor);
     return matrix;
 }
 
-Matrix* elementary_matrix_add_rows(size_t rows,size_t columns,
+Matrix* matrix_elementary_add_rows(size_t rows,size_t columns,
         int row_1,int row_2,double k_factor){
-    Matrix* matrix=identity(rows,columns);
-    add_rows(matrix,row_1,row_2,k_factor);
+    Matrix* matrix=matrix_identity(rows,columns);
+    matrix_add_rows(matrix,row_1,row_2,k_factor);
     return matrix;
 }
 
@@ -131,7 +133,7 @@ void matrix_assign(Matrix* m1,const Matrix* m2){
     }
 }
 
-Matrix* add_matrix(const Matrix* m1,const Matrix* m2){
+Matrix* matrix_add(const Matrix* m1,const Matrix* m2){
     Matrix* matrix=zeros(m1->rows,m2->rows);
     if(m1->rows!=m2->rows || m1->columns!=m2->columns)
         return;
@@ -142,10 +144,10 @@ Matrix* add_matrix(const Matrix* m1,const Matrix* m2){
     }
 }
 
-Matrix* multiply_matrix(const Matrix* m1,const Matrix* m2){
+Matrix* matrix_multiply(const Matrix* m1,const Matrix* m2){
     double res=0;
     int i=0,j=0,k=0;
-    Matrix* matrix=zeros(m1->rows,m2->columns);
+    Matrix* matrix=matrix_zeros(m1->rows,m2->columns);
     if(m1->columns!=m2->rows)
         return;
     for(k=0;k<m2->columns,k++){
